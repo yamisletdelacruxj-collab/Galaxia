@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Galaxia en HTML5</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background-color: #050510;
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="galaxia"></canvas>
+
+  <script>
+    const canvas = document.getElementById('galaxia');
+    const ctx = canvas.getContext('2d');
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const estrellas = [];
+    const cantidadEstrellas = 1500;
+    const brazos = 4; // Número de brazos en espiral
+
+    // Crear las estrellas con posición en espiral
+    for (let i = 0; i < cantidadEstrellas; i++) {
+      const distancia = Math.random() * (Math.min(canvas.width, canvas.height) / 2);
+      const anguloBrazo = (i % brazos) * ((Math.PI * 2) / brazos);
+      const giro = distancia * 0.015; // Curvatura de la espiral
+      const dispersion = (Math.random() - 0.5) * 0.8;
+
+      estrellas.push({
+        distancia: distancia,
+        angulo: anguloBrazo + giro + dispersion,
+        radio: Math.random() * 1.8 + 0.5,
+        velocidad: 0.002 + (1 / (distancia + 50)) * 0.15,
+        color: distancia < 80 ? '#fff5cc' : (Math.random() > 0.3 ? '#8ab4f8' : '#d8b4fe')
+      });
+    }
+
+    function animar() {
+      // Fondo semitransparente para crear estela de movimiento
+      ctx.fillStyle = 'rgba(5, 5, 16, 0.25)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const centroX = canvas.width / 2;
+      const centroY = canvas.height / 2;
+
+      // Brillo del núcleo central
+      const gradiente = ctx.createRadialGradient(centroX, centroY, 2, centroX, centroY, 90);
+      gradiente.addColorStop(0, 'rgba(255, 240, 200, 0.8)');
+      gradiente.addColorStop(1, 'rgba(5, 5, 16, 0)');
+      ctx.fillStyle = gradiente;
+      ctx.beginPath();
+      ctx.arc(centroX, centroY, 90, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Dibujar y mover cada estrella
+      for (const estrella of estrellas) {
+        estrella.angulo += estrella.velocidad;
+
+        const x = centroX + Math.cos(estrella.angulo) * estrella.distancia;
+        const y = centroY + Math.sin(estrella.angulo) * estrella.distancia;
+
+        ctx.fillStyle = estrella.color;
+        ctx.beginPath();
+        ctx.arc(x, y, estrella.radio, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(animar);
+    }
+
+    // Ajustar tamaño si cambia la ventana
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    animar();
+  </script>
+</body>
+</html>
